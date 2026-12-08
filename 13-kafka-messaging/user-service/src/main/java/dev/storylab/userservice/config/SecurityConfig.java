@@ -2,6 +2,7 @@ package dev.storylab.userservice.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -31,6 +32,9 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/users/**"
                         )
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/internal/users/accounts/*/notification-contact")
                         .permitAll()
                         .anyRequest()
                         .authenticated()

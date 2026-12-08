@@ -1,6 +1,7 @@
 package dev.storylab.userservice.service;
 
 import dev.storylab.userservice.dto.CreateUserRequest;
+import dev.storylab.userservice.dto.NotificationContactResponse;
 import dev.storylab.userservice.dto.UserResponse;
 import dev.storylab.userservice.entity.User;
 import dev.storylab.userservice.exception.UserNotFoundException;
@@ -47,6 +48,19 @@ public class UserService {
                 );
 
         return toResponse(user);
+    }
+
+
+    //intended for internal endpoints
+    public NotificationContactResponse getNotificationContact(Long accountId) {
+        User user = userRepository.findByAccountId(accountId)
+                .orElseThrow(() -> new UserNotFoundException(accountId));
+
+        return new  NotificationContactResponse(
+                user.getAccountId(),
+                user.getUsername(),
+                user.getEmail()
+        );
     }
 
     private UserResponse toResponse(User user){

@@ -1,5 +1,6 @@
 package dev.storylab.userservice.repository;
 
+import dev.storylab.userservice.dto.NotificationContactResponse;
 import dev.storylab.userservice.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
