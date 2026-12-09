@@ -1,8 +1,12 @@
 package dev.storylab.interactionservice.client;
 
 import dev.storylab.interactionservice.client.dto.StoryInteractionContext;
+import dev.storylab.interactionservice.exception.StoryNotFoundException;
+import dev.storylab.interactionservice.exception.StoryServiceUnavailableException;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 @Component
@@ -16,11 +20,17 @@ public class StoryClient {
     }
 
     public StoryInteractionContext  getInteractionContext(Long storyId){
-        return restClient
-                .get()
-                .uri("/internal/stories/{storyId}/interactionContext",
-                        storyId)
-                .retrieve()
-                .body(StoryInteractionContext.class);
+        try {
+            return restClient
+                    .get()
+                    .uri("/internal/stories/{storyId}/interactionContext",
+                            storyId)
+                    .retrieve()
+                    .body(StoryInteractionContext.class);
+        } catch (HttpClientErrorException.NotFound ex) {
+            throw new StoryNotFoundException(storyId);
+        } catch (ResourceAccessException ex) {
+            throw new StoryServiceUnavailableException(ex);
+        }
     }
 }
