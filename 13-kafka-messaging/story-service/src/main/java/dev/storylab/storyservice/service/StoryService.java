@@ -2,10 +2,7 @@ package dev.storylab.storyservice.service;
 
 import dev.storylab.storyservice.client.UserClient;
 import dev.storylab.storyservice.client.dto.AuthorSummary;
-import dev.storylab.storyservice.dto.CreateStoryRequest;
-import dev.storylab.storyservice.dto.StoryDetailsResponse;
-import dev.storylab.storyservice.dto.StoryResponse;
-import dev.storylab.storyservice.dto.UpdateStoryRequest;
+import dev.storylab.storyservice.dto.*;
 import dev.storylab.storyservice.entity.Story;
 import dev.storylab.storyservice.entity.StoryStatus;
 import dev.storylab.storyservice.exception.StoryNotFoundException;
@@ -176,6 +173,18 @@ public class StoryService {
                 author,
                 story.getCreatedAt(),
                 story.getUpdatedAt()
+        );
+    }
+
+    public StoryInteractionContextResponse getInteractionContext(Long storyId) {
+        Story story = storyRepository.findById(storyId)
+                .orElseThrow(() -> new StoryNotFoundException(storyId));
+
+        return new StoryInteractionContextResponse(
+                story.getId(),
+                story.getAuthorId(),
+                story.getTitle(),
+                story.getStatus()
         );
     }
 

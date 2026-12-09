@@ -54,6 +54,8 @@ public class SecurityConfig {
                                 HttpMethod.DELETE, "/api/stories/**"
                         )
                         .hasAnyRole("AUTHOR", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/internal/stories/*/interaction-context")
+                        .permitAll()
                         .anyRequest()
                         .authenticated()
                 )
