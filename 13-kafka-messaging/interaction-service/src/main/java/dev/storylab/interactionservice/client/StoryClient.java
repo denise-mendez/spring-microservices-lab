@@ -23,7 +23,7 @@ public class StoryClient {
         try {
             return restClient
                     .get()
-                    .uri("/internal/stories/{storyId}/interactionContext",
+                    .uri("/internal/stories/{storyId}/interaction-context",
                             storyId)
                     .retrieve()
                     .body(StoryInteractionContext.class);

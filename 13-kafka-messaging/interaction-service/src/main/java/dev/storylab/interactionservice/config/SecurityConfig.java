@@ -28,10 +28,16 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        )
+                        .permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/stories/*/likes/me")
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/stories/*/likes/count")
-                        .authenticated()
+                        .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/stories/*/likes/me")
                         .authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/stories/*/likes/me")

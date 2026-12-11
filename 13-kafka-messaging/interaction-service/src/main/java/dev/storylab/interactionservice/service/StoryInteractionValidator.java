@@ -3,7 +3,9 @@ package dev.storylab.interactionservice.service;
 import dev.storylab.interactionservice.client.StoryClient;
 import dev.storylab.interactionservice.client.dto.StoryInteractionContext;
 import dev.storylab.interactionservice.exception.StoryNotAvailableForInteractionException;
+import org.springframework.stereotype.Component;
 
+@Component
 public class StoryInteractionValidator {
     private final StoryClient storyClient;
     private final String PUBLISHED_STATUS = "PUBLISHED";
