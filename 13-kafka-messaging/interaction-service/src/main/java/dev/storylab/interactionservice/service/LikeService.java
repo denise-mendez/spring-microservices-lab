@@ -1,26 +1,37 @@
 package dev.storylab.interactionservice.service;
 
+import dev.storylab.correlationid.common.CorrelationIdConstants;
 import dev.storylab.interactionservice.client.dto.StoryInteractionContext;
 import dev.storylab.interactionservice.dto.LikeCountResponse;
 import dev.storylab.interactionservice.dto.LikeResponse;
 import dev.storylab.interactionservice.dto.LikeStatusResponse;
 import dev.storylab.interactionservice.entity.StoryLike;
+import dev.storylab.interactionservice.messaging.event.StoryLikedCreated;
+import dev.storylab.interactionservice.messaging.event.StoryLikedEvent;
 import dev.storylab.interactionservice.repository.StoryLikeRepository;
 import dev.storylab.interactionservice.service.result.LikeCreationResult;
+import org.slf4j.MDC;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class LikeService {
     private final StoryLikeRepository likeRepository;
     private final StoryInteractionValidator storyValidator;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public LikeService(StoryLikeRepository likeRepository, StoryInteractionValidator storyValidator) {
+    public LikeService(StoryLikeRepository likeRepository,
+                       StoryInteractionValidator storyValidator,
+                       ApplicationEventPublisher eventPublisher) {
         this.likeRepository = likeRepository;
         this.storyValidator = storyValidator;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -39,6 +50,18 @@ public class LikeService {
         like.setCreateAt(LocalDateTime.now());
 
         StoryLike savedLike = likeRepository.saveAndFlush(like);
+
+        StoryLikedEvent event = new StoryLikedEvent(
+                UUID.randomUUID(),
+                storyId,
+                storyContext.title(),
+                accountId,
+                storyContext.authorId(),
+                MDC.get(CorrelationIdConstants.CORRELATION_ID_MDC_KEY),
+                Instant.now()
+        );
+
+        eventPublisher.publishEvent(new StoryLikedCreated(event));
 
         return new LikeCreationResult(toResponse(savedLike), true);
     }
