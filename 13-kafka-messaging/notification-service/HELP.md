@@ -1,7 +1,7 @@
 # Read Me First
 The following was discovered as part of building this project:
 
-* The original package name 'dev.storylab.notiification-service' is invalid and this project uses 'dev.storylab.notiification_service' instead.
+* The original package name 'dev.storylab.notiification-service' is invalid and this project uses 'dev.storylab.notificationservice' instead.
 
 # Getting Started
 
