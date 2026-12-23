@@ -1,6 +1,7 @@
 package dev.storylab.notificationservice.consumer;
 
 import dev.storylab.notificationservice.event.StoryLikedEvent;
+import dev.storylab.notificationservice.service.NotificationService;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
@@ -9,6 +10,12 @@ import org.slf4j.LoggerFactory;
 @Component
 public class StoryLikedEventConsumer {
     private static final Logger log = LoggerFactory.getLogger(StoryLikedEventConsumer.class.getName());
+
+    private final NotificationService notificationService;
+
+    public StoryLikedEventConsumer(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
 
     @KafkaListener(
             topics = "story-liked",
@@ -25,5 +32,7 @@ public class StoryLikedEventConsumer {
                 event.storyAuthorAccountId(),
                 event.correlationId()
         );
+
+        notificationService.handleStoryLiked(event);
     }
 }
