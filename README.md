@@ -1299,3 +1299,61 @@ Auth / User / Story
 ```
 
 The correlation contract remains the same even though the implementations differ.
+
+### 13 - Event-Driven Communication with Apache Kafka
+
+**Status:** Implemented 
+Pending New comments and replies
+
+## Focus
+
+Implement asynchronous communication between microservices using Apache Kafka.
+
+This lab introduces event-driven notifications, allowing Interaction Service to publish Story Like events and Notification Service to process them independently.
+
+## What Was Implemented
+
+### Kafka Producer
+- Integrated Kafka into Interaction Service.
+- Introduced `StoryLikedEvent` as the event contract.
+- Published events after successful database transaction commits.
+- Configured JSON serialization for Kafka messages.
+
+### Kafka Consumer
+- Implemented `StoryLikedEventConsumer` in Notification Service.
+- Configured consumer groups and JSON deserialization.
+- Added event processing through NotificationService.
+- Implemented self-Like notification filtering.
+
+### Notification Delivery
+- Integrated User Service contact lookup using RestClient.
+- Introduced an EmailSender abstraction.
+- Implemented SMTP email delivery.
+- Externalized email configuration and credentials.
+
+### Correlation ID Propagation
+- Included correlation IDs in Kafka events.
+- Restored correlation IDs into MDC during event processing.
+- Reused constants from the shared correlation ID library.
+- Preserved correlation context for downstream HTTP requests.
+
+## Key Learnings
+
+- Kafka enables asynchronous communication between independently deployed services.
+- Event-driven architecture reduces direct coupling between microservices.
+- Publishing events after transaction commits prevents notifications for rolled-back operations.
+- Producers and consumers must share compatible event contracts.
+- Consumer groups manage message distribution and offset tracking.
+- JSON serialization and deserialization require consistent configuration.
+- MDC is thread-local and must be explicitly restored when consuming Kafka events.
+- Microservices should communicate through APIs rather than accessing each other's databases.
+- Email delivery requires proper configuration, error handling, and secure credential management.
+- Kafka processing requires additional resilience mechanisms to handle failures and duplicate deliveries.
+
+## Next Steps
+
+- Implement Kafka retries and backoff.
+- Configure Dead Letter Topics.
+- Introduce notification delivery tracking.
+- Implement idempotent consumers.
+
