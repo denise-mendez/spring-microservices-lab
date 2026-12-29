@@ -2,6 +2,8 @@ package dev.storylab.notificationservice.service;
 
 import dev.storylab.notificationservice.client.UserServiceClient;
 import dev.storylab.notificationservice.client.dto.NotificationContactResponse;
+import dev.storylab.notificationservice.email.EmailNotification;
+import dev.storylab.notificationservice.email.EmailSender;
 import dev.storylab.notificationservice.event.StoryLikedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,9 +16,12 @@ public class NotificationService {
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
 
     private final UserServiceClient userServiceClient;
+    private final EmailSender emailSender;
 
-    public  NotificationService(UserServiceClient userServiceClient){
+    public  NotificationService(UserServiceClient userServiceClient,
+                                EmailSender emailSender) {
         this.userServiceClient = userServiceClient;
+        this.emailSender = emailSender;
     }
 
     public void handleStoryLiked(StoryLikedEvent event) {
@@ -27,15 +32,22 @@ public class NotificationService {
             return;
         }
 
-        Long recipientAccountId = event.storyAuthorAccountId();
+        NotificationContactResponse author = userServiceClient.getNotificationContact(event.storyAuthorAccountId());
+        NotificationContactResponse actor = userServiceClient.getNotificationContact(event.actorAccountId());
 
-        NotificationContactResponse contact = userServiceClient.getNotificationContact(recipientAccountId);
+        EmailNotification notification = new EmailNotification(
+                author.email(),
+                "Someone liked your Story",
+                actor.username() + " liked " + event.storyTitle() + "."
+        );
+        emailSender.send(notification);
 
-        log.info("Notification contact resolved. storyId={}, recipientAccountId={}, " +
+        log.info("Notification contact resolved. eventId={}, storyId={}, recipientAccountId={}, " +
                 "username={}, correlationId={}",
+                event.eventId(),
                 event.storyId(),
-                contact.accountId(),
-                contact.username(),
+                author.accountId(),
+                author.username(),
                 event.correlationId());
     }
 }
