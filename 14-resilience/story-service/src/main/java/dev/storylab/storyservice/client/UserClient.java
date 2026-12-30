@@ -2,6 +2,7 @@ package dev.storylab.storyservice.client;
 
 import dev.storylab.storyservice.client.dto.AuthorSummary;
 import dev.storylab.storyservice.exception.UserServiceUnavailableException;
+import io.github.resilience4j.retry.annotation.Retry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
@@ -20,6 +21,7 @@ public class UserClient {
                 .build();
     }
 
+    @Retry(name = "userService")
     public AuthorSummary getUserByAccountId(Long accountId) {
 //        try {
             return restClient
