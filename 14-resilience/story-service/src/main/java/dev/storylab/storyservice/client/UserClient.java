@@ -1,12 +1,17 @@
 package dev.storylab.storyservice.client;
 
 import dev.storylab.storyservice.client.dto.AuthorSummary;
+import dev.storylab.storyservice.exception.UserServiceUnavailableException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 @Component
 public class UserClient {
+    private static final Logger log = LoggerFactory.getLogger(UserClient.class);
     private final RestClient restClient;
 
     public UserClient(@LoadBalanced RestClient.Builder builder) {
@@ -16,10 +21,18 @@ public class UserClient {
     }
 
     public AuthorSummary getUserByAccountId(Long accountId) {
-        return restClient
-                .get()
-                .uri("/api/users/accounts/{accountId}", accountId)
-                .retrieve()
-                .body(AuthorSummary.class);
+//        try {
+            return restClient
+                    .get()
+                    .uri("/api/users/accounts/{accountId}", accountId)
+                    .retrieve()
+                    .body(AuthorSummary.class);
+//        } catch (ResourceAccessException ex) {
+//            log.error("User Service communication failure", ex);
+
+//            throw new UserServiceUnavailableException(
+//                    "Unable to communicate with User Service", ex
+//            );
+//        }
     }
 }
